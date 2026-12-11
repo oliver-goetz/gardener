@@ -6297,6 +6297,58 @@ string
 </table>
 
 
+<h3 id="kubeapiserverloadbalancing">KubeAPIServerLoadBalancing
+</h3>
+
+
+<p>
+(<em>Appears on:</em><a href="#kubernetes">Kubernetes</a>)
+</p>
+
+<p>
+KubeAPIServerLoadBalancing contains the settings related to load-balancing of Shoot kube-apiservers.
+</p>
+
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+
+<tr>
+<td>
+<code>mode</code></br>
+<em>
+<a href="#kubeapiserverloadbalancingmode">KubeAPIServerLoadBalancingMode</a>
+</em>
+</td>
+<td>
+<em>(Optional)</em>
+<p>Mode defines the load-balancing mode for this Shoot kube-apiserver.</p>
+</td>
+</tr>
+
+</tbody>
+</table>
+
+
+<h3 id="kubeapiserverloadbalancingmode">KubeAPIServerLoadBalancingMode
+</h3>
+<p><em>Underlying type: string</em></p>
+
+
+<p>
+(<em>Appears on:</em><a href="#kubeapiserverloadbalancing">KubeAPIServerLoadBalancing</a>)
+</p>
+
+<p>
+KubeAPIServerLoadBalancingMode describes the load-balancing mode the shoot kube-apiserver is using.
+</p>
+
+
 <h3 id="kubecontrollermanagerconfig">KubeControllerManagerConfig
 </h3>
 
@@ -7352,6 +7404,18 @@ string
 <td>
 <em>(Optional)</em>
 <p>ETCD contains configuration for etcds of the shoot cluster.</p>
+</td>
+</tr>
+<tr>
+<td>
+<code>kubeAPIServerLoadBalancing</code></br>
+<em>
+<a href="#kubeapiserverloadbalancing">KubeAPIServerLoadBalancing</a>
+</em>
+</td>
+<td>
+<em>(Optional)</em>
+<p>KubeAPIServerLoadBalancing contains the settings related to load-balancing of the kube-apiserver.</p>
 </td>
 </tr>
 

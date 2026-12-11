@@ -248,6 +248,8 @@ func (m *InternalSecretList) Reset() { *m = InternalSecretList{} }
 
 func (m *KubeAPIServerConfig) Reset() { *m = KubeAPIServerConfig{} }
 
+func (m *KubeAPIServerLoadBalancing) Reset() { *m = KubeAPIServerLoadBalancing{} }
+
 func (m *KubeControllerManagerConfig) Reset() { *m = KubeControllerManagerConfig{} }
 
 func (m *KubeProxyConfig) Reset() { *m = KubeProxyConfig{} }
@@ -6228,6 +6230,36 @@ func (m *KubeAPIServerConfig) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	return len(dAtA) - i, nil
 }
 
+func (m *KubeAPIServerLoadBalancing) Marshal() (dAtA []byte, err error) {
+	size := m.Size()
+	dAtA = make([]byte, size)
+	n, err := m.MarshalToSizedBuffer(dAtA[:size])
+	if err != nil {
+		return nil, err
+	}
+	return dAtA[:n], nil
+}
+
+func (m *KubeAPIServerLoadBalancing) MarshalTo(dAtA []byte) (int, error) {
+	size := m.Size()
+	return m.MarshalToSizedBuffer(dAtA[:size])
+}
+
+func (m *KubeAPIServerLoadBalancing) MarshalToSizedBuffer(dAtA []byte) (int, error) {
+	i := len(dAtA)
+	_ = i
+	var l int
+	_ = l
+	if m.Mode != nil {
+		i -= len(*m.Mode)
+		copy(dAtA[i:], *m.Mode)
+		i = encodeVarintGenerated(dAtA, i, uint64(len(*m.Mode)))
+		i--
+		dAtA[i] = 0xa
+	}
+	return len(dAtA) - i, nil
+}
+
 func (m *KubeControllerManagerConfig) Marshal() (dAtA []byte, err error) {
 	size := m.Size()
 	dAtA = make([]byte, size)
@@ -7034,6 +7066,18 @@ func (m *Kubernetes) MarshalToSizedBuffer(dAtA []byte) (int, error) {
 	_ = i
 	var l int
 	_ = l
+	if m.KubeAPIServerLoadBalancing != nil {
+		{
+			size, err := m.KubeAPIServerLoadBalancing.MarshalToSizedBuffer(dAtA[:i])
+			if err != nil {
+				return 0, err
+			}
+			i -= size
+			i = encodeVarintGenerated(dAtA, i, uint64(size))
+		}
+		i--
+		dAtA[i] = 0x62
+	}
 	if m.ETCD != nil {
 		{
 			size, err := m.ETCD.MarshalToSizedBuffer(dAtA[:i])
@@ -16528,6 +16572,19 @@ func (m *KubeAPIServerConfig) Size() (n int) {
 	return n
 }
 
+func (m *KubeAPIServerLoadBalancing) Size() (n int) {
+	if m == nil {
+		return 0
+	}
+	var l int
+	_ = l
+	if m.Mode != nil {
+		l = len(*m.Mode)
+		n += 1 + l + sovGenerated(uint64(l))
+	}
+	return n
+}
+
 func (m *KubeControllerManagerConfig) Size() (n int) {
 	if m == nil {
 		return 0
@@ -16854,6 +16911,10 @@ func (m *Kubernetes) Size() (n int) {
 	}
 	if m.ETCD != nil {
 		l = m.ETCD.Size()
+		n += 1 + l + sovGenerated(uint64(l))
+	}
+	if m.KubeAPIServerLoadBalancing != nil {
+		l = m.KubeAPIServerLoadBalancing.Size()
 		n += 1 + l + sovGenerated(uint64(l))
 	}
 	return n
@@ -21077,6 +21138,16 @@ func (this *KubeAPIServerConfig) String() string {
 	}, "")
 	return s
 }
+func (this *KubeAPIServerLoadBalancing) String() string {
+	if this == nil {
+		return "nil"
+	}
+	s := strings.Join([]string{`&KubeAPIServerLoadBalancing{`,
+		`Mode:` + valueToStringGenerated(this.Mode) + `,`,
+		`}`,
+	}, "")
+	return s
+}
 func (this *KubeControllerManagerConfig) String() string {
 	if this == nil {
 		return "nil"
@@ -21223,6 +21294,7 @@ func (this *Kubernetes) String() string {
 		`Version:` + fmt.Sprintf("%v", this.Version) + `,`,
 		`VerticalPodAutoscaler:` + strings.Replace(this.VerticalPodAutoscaler.String(), "VerticalPodAutoscaler", "VerticalPodAutoscaler", 1) + `,`,
 		`ETCD:` + strings.Replace(this.ETCD.String(), "ETCD", "ETCD", 1) + `,`,
+		`KubeAPIServerLoadBalancing:` + strings.Replace(this.KubeAPIServerLoadBalancing.String(), "KubeAPIServerLoadBalancing", "KubeAPIServerLoadBalancing", 1) + `,`,
 		`}`,
 	}, "")
 	return s
@@ -39711,6 +39783,89 @@ func (m *KubeAPIServerConfig) Unmarshal(dAtA []byte) error {
 	}
 	return nil
 }
+func (m *KubeAPIServerLoadBalancing) Unmarshal(dAtA []byte) error {
+	l := len(dAtA)
+	iNdEx := 0
+	for iNdEx < l {
+		preIndex := iNdEx
+		var wire uint64
+		for shift := uint(0); ; shift += 7 {
+			if shift >= 64 {
+				return ErrIntOverflowGenerated
+			}
+			if iNdEx >= l {
+				return io.ErrUnexpectedEOF
+			}
+			b := dAtA[iNdEx]
+			iNdEx++
+			wire |= uint64(b&0x7F) << shift
+			if b < 0x80 {
+				break
+			}
+		}
+		fieldNum := int32(wire >> 3)
+		wireType := int(wire & 0x7)
+		if wireType == 4 {
+			return fmt.Errorf("proto: KubeAPIServerLoadBalancing: wiretype end group for non-group")
+		}
+		if fieldNum <= 0 {
+			return fmt.Errorf("proto: KubeAPIServerLoadBalancing: illegal tag %d (wire type %d)", fieldNum, wire)
+		}
+		switch fieldNum {
+		case 1:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field Mode", wireType)
+			}
+			var stringLen uint64
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowGenerated
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				stringLen |= uint64(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			intStringLen := int(stringLen)
+			if intStringLen < 0 {
+				return ErrInvalidLengthGenerated
+			}
+			postIndex := iNdEx + intStringLen
+			if postIndex < 0 {
+				return ErrInvalidLengthGenerated
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			s := KubeAPIServerLoadBalancingMode(dAtA[iNdEx:postIndex])
+			m.Mode = &s
+			iNdEx = postIndex
+		default:
+			iNdEx = preIndex
+			skippy, err := skipGenerated(dAtA[iNdEx:])
+			if err != nil {
+				return err
+			}
+			if (skippy < 0) || (iNdEx+skippy) < 0 {
+				return ErrInvalidLengthGenerated
+			}
+			if (iNdEx + skippy) > l {
+				return io.ErrUnexpectedEOF
+			}
+			iNdEx += skippy
+		}
+	}
+
+	if iNdEx > l {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
+}
 func (m *KubeControllerManagerConfig) Unmarshal(dAtA []byte) error {
 	l := len(dAtA)
 	iNdEx := 0
@@ -42290,6 +42445,42 @@ func (m *Kubernetes) Unmarshal(dAtA []byte) error {
 				m.ETCD = &ETCD{}
 			}
 			if err := m.ETCD.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
+				return err
+			}
+			iNdEx = postIndex
+		case 12:
+			if wireType != 2 {
+				return fmt.Errorf("proto: wrong wireType = %d for field KubeAPIServerLoadBalancing", wireType)
+			}
+			var msglen int
+			for shift := uint(0); ; shift += 7 {
+				if shift >= 64 {
+					return ErrIntOverflowGenerated
+				}
+				if iNdEx >= l {
+					return io.ErrUnexpectedEOF
+				}
+				b := dAtA[iNdEx]
+				iNdEx++
+				msglen |= int(b&0x7F) << shift
+				if b < 0x80 {
+					break
+				}
+			}
+			if msglen < 0 {
+				return ErrInvalidLengthGenerated
+			}
+			postIndex := iNdEx + msglen
+			if postIndex < 0 {
+				return ErrInvalidLengthGenerated
+			}
+			if postIndex > l {
+				return io.ErrUnexpectedEOF
+			}
+			if m.KubeAPIServerLoadBalancing == nil {
+				m.KubeAPIServerLoadBalancing = &KubeAPIServerLoadBalancing{}
+			}
+			if err := m.KubeAPIServerLoadBalancing.Unmarshal(dAtA[iNdEx:postIndex]); err != nil {
 				return err
 			}
 			iNdEx = postIndex

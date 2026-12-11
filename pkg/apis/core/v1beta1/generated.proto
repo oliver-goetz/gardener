@@ -1850,6 +1850,13 @@ message KubeAPIServerConfig {
   optional string tlsMinVersion = 20;
 }
 
+// KubeAPIServerLoadBalancing contains the settings related to load-balancing of Shoot kube-apiservers.
+message KubeAPIServerLoadBalancing {
+  // Mode defines the load-balancing mode for this Shoot kube-apiserver.
+  // +optional
+  optional string mode = 1;
+}
+
 // KubeControllerManagerConfig contains configuration settings for the kube-controller-manager.
 message KubeControllerManagerConfig {
   optional KubernetesConfig kubernetesConfig = 1;
@@ -2203,6 +2210,10 @@ message Kubernetes {
   // ETCD contains configuration for etcds of the shoot cluster.
   // +optional
   optional ETCD etcd = 11;
+
+  // KubeAPIServerLoadBalancing contains the settings related to load-balancing of the kube-apiserver.
+  // +optional
+  optional KubeAPIServerLoadBalancing kubeAPIServerLoadbalancing = 12;
 }
 
 // KubernetesConfig contains common configuration fields for the control plane components.
