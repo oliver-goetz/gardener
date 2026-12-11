@@ -715,6 +715,10 @@ type Kubernetes struct {
 	// ETCD contains configuration for etcds of the shoot cluster.
 	// +optional
 	ETCD *ETCD `json:"etcd,omitempty" protobuf:"bytes,11,opt,name=etcd"`
+
+	// KubeAPIServerLoadBalancing contains the settings related to load-balancing of the kube-apiserver.
+	// +optional
+	KubeAPIServerLoadBalancing *KubeAPIServerLoadBalancing `json:"kubeAPIServerLoadBalancing,omitempty" protobuf:"bytes,12,opt,name=kubeAPIServerLoadbalancing"`
 }
 
 // ETCD contains configuration for etcds of the shoot cluster.
@@ -2325,3 +2329,20 @@ const (
 	// ShootPurposeInfrastructure is a constant for the infrastructure purpose.
 	ShootPurposeInfrastructure ShootPurpose = "infrastructure"
 )
+
+// KubeAPIServerLoadBalancingMode describes the load-balancing mode the shoot kube-apiserver is using.
+type KubeAPIServerLoadBalancingMode string
+
+const (
+	// KubeAPIServerLoadBalancingL4 is a constant which indicates that the shoot kube-apiserver is using L4 load-balancing.
+	KubeAPIServerLoadBalancingL4 KubeAPIServerLoadBalancingMode = "l4"
+	// KubeAPIServerLoadBalancingL7 is a constant which indicates that the shoot kube-apiserver is using L7 load-balancing.
+	KubeAPIServerLoadBalancingL7 KubeAPIServerLoadBalancingMode = "l7"
+)
+
+// KubeAPIServerLoadBalancing contains the settings related to load-balancing of Shoot kube-apiservers.
+type KubeAPIServerLoadBalancing struct {
+	// Mode defines the load-balancing mode for this Shoot kube-apiserver.
+	// +optional
+	Mode *KubeAPIServerLoadBalancingMode `json:"mode,omitempty" protobuf:"bytes,1,opt,name=mode"`
+}

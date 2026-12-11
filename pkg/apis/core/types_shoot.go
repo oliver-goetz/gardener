@@ -550,6 +550,8 @@ type Kubernetes struct {
 	VerticalPodAutoscaler *VerticalPodAutoscaler
 	// ETCD contains configuration for etcds of the shoot cluster.
 	ETCD *ETCD
+	// KubeAPIServerLoadBalancing contains the settings related to load-balancing of the kube-apiserver.
+	KubeAPIServerLoadBalancing *KubeAPIServerLoadBalancing
 }
 
 // ETCD contains configuration for etcds of the shoot cluster.
@@ -1729,3 +1731,20 @@ const (
 	// ShootPurposeInfrastructure is a constant for the infrastructure purpose.
 	ShootPurposeInfrastructure ShootPurpose = "infrastructure"
 )
+
+// KubeAPIServerLoadBalancingMode describes the load-balancing mode the shoot kube-apiserver is using.
+type KubeAPIServerLoadBalancingMode string
+
+const (
+	// KubeAPIServerLoadBalancingL4 is a constant which indicates that the shoot kube-apiserver is using L4 load-balancing.
+	KubeAPIServerLoadBalancingL4 KubeAPIServerLoadBalancingMode = "l4"
+	// KubeAPIServerLoadBalancingL7 is a constant which indicates that the shoot kube-apiserver is using L7 load-balancing.
+	KubeAPIServerLoadBalancingL7 KubeAPIServerLoadBalancingMode = "l7"
+)
+
+// KubeAPIServerLoadBalancing contains the settings related to load-balancing of Shoot kube-apiservers.
+type KubeAPIServerLoadBalancing struct {
+	// Mode defines the load-balancing mode for this Shoot kube-apiserver.
+	// +optional
+	Mode *KubeAPIServerLoadBalancingMode
+}
