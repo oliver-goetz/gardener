@@ -2329,6 +2329,58 @@ var _ = Describe("Shoot Validation Tests", func() {
 				})
 			})
 
+			Context("kubeAPIServerLoadBalancing", func() {
+				It("should allow L7 load-balancing for a regular shoot", func() {
+					shoot.Spec.Kubernetes.KubeAPIServerLoadBalancing = &core.KubeAPIServerLoadBalancing{Mode: new(core.KubeAPIServerLoadBalancingL7)}
+
+					Expect(ValidateShoot(shoot)).To(BeEmpty())
+				})
+
+				It("should allow L4 load-balancing for a regular shoot", func() {
+					shoot.Spec.Kubernetes.KubeAPIServerLoadBalancing = &core.KubeAPIServerLoadBalancing{Mode: new(core.KubeAPIServerLoadBalancingL4)}
+
+					Expect(ValidateShoot(shoot)).To(BeEmpty())
+				})
+
+				It("should forbid L7 load-balancing for self-hosted shoots", func() {
+					shoot.Spec.Provider.Workers[0].ControlPlane = &core.WorkerControlPlane{}
+					shoot.Spec.Kubernetes.KubeAPIServerLoadBalancing = &core.KubeAPIServerLoadBalancing{Mode: new(core.KubeAPIServerLoadBalancingL7)}
+
+					Expect(ValidateShoot(shoot)).To(ContainElement(PointTo(MatchFields(IgnoreExtras, Fields{
+						"Type":   Equal(field.ErrorTypeInvalid),
+						"Field":  Equal("spec.kubernetes.kubeAPIServerLoadBalancing.mode"),
+						"Detail": ContainSubstring("self-hosted shoots support L4 load-balancing only"),
+					}))))
+				})
+
+				It("should allow L4 load-balancing for self-hosted shoots", func() {
+					shoot.Spec.Provider.Workers[0].ControlPlane = &core.WorkerControlPlane{}
+					shoot.Spec.Kubernetes.KubeAPIServerLoadBalancing = &core.KubeAPIServerLoadBalancing{Mode: new(core.KubeAPIServerLoadBalancingL4)}
+
+					Expect(ValidateShoot(shoot)).NotTo(ContainElement(PointTo(MatchFields(IgnoreExtras, Fields{
+						"Field": Equal("spec.kubernetes.kubeAPIServerLoadBalancing.mode"),
+					}))))
+				})
+
+				It("should forbid L7 load-balancing when the disable-istio-tls-termination annotation is true", func() {
+					metav1.SetMetaDataAnnotation(&shoot.ObjectMeta, v1beta1constants.ShootDisableIstioTLSTermination, "true")
+					shoot.Spec.Kubernetes.KubeAPIServerLoadBalancing = &core.KubeAPIServerLoadBalancing{Mode: new(core.KubeAPIServerLoadBalancingL7)}
+
+					Expect(ValidateShoot(shoot)).To(ContainElement(PointTo(MatchFields(IgnoreExtras, Fields{
+						"Type":   Equal(field.ErrorTypeInvalid),
+						"Field":  Equal("spec.kubernetes.kubeAPIServerLoadBalancing"),
+						"Detail": ContainSubstring("must not be set to \"true\" when L7 load-balancing is enabled"),
+					}))))
+				})
+
+				It("should allow L4 load-balancing when the disable-istio-tls-termination annotation is true", func() {
+					metav1.SetMetaDataAnnotation(&shoot.ObjectMeta, v1beta1constants.ShootDisableIstioTLSTermination, "true")
+					shoot.Spec.Kubernetes.KubeAPIServerLoadBalancing = &core.KubeAPIServerLoadBalancing{Mode: new(core.KubeAPIServerLoadBalancingL4)}
+
+					Expect(ValidateShoot(shoot)).To(BeEmpty())
+				})
+			})
+
 			Describe("ClusterAutoscaler options validation", func() {
 				var (
 					negativeDuration = metav1.Duration{Duration: -time.Second}

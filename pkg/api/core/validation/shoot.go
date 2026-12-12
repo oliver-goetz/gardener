@@ -446,6 +446,14 @@ func ValidateShootSpec(shoot *core.Shoot, opts shootValidationOptions, fldPath *
 
 	allErrs = append(allErrs, validateControlPlaneZones(shoot.Spec.ControlPlane, fldPath.Child("controlPlane"))...)
 
+	// TODO(oliver-goetz): Remove this validation after the legacy annotation has been removed.
+	if value, ok := shoot.Annotations[v1beta1constants.ShootDisableIstioTLSTermination]; ok {
+		tlsTerminationDisabled, _ := strconv.ParseBool(value)
+		if tlsTerminationDisabled && shoot.Spec.Kubernetes.KubeAPIServerLoadBalancing != nil && shoot.Spec.Kubernetes.KubeAPIServerLoadBalancing.Mode != nil && *shoot.Spec.Kubernetes.KubeAPIServerLoadBalancing.Mode == core.KubeAPIServerLoadBalancingL7 {
+			allErrs = append(allErrs, field.Invalid(field.NewPath("spec", "kubernetes", "kubeAPIServerLoadBalancing"), *shoot.Spec.Kubernetes.KubeAPIServerLoadBalancing.Mode, fmt.Sprintf("annotation %q must not be set to %q when L7 load-balancing is enabled", v1beta1constants.ShootDisableIstioTLSTermination, value)))
+		}
+	}
+
 	return allErrs
 }
 
@@ -1249,6 +1257,7 @@ func validateKubernetes(kubernetes core.Kubernetes, networking *core.Networking,
 	allErrs = append(allErrs, validateETCD(kubernetes.ETCD, fldPath.Child("etcd"))...)
 	allErrs = append(allErrs, ValidateKubeAPIServer(kubernetes.KubeAPIServer, kubernetes.Version, opts.KubeAPIServerValidationOptions, workerless, gardenerutils.DefaultGroupResourcesForEncryption(), fldPath.Child("kubeAPIServer"))...)
 	allErrs = append(allErrs, ValidateKubeControllerManager(kubernetes.KubeControllerManager, networking, kubernetes.Version, workerless, fldPath.Child("kubeControllerManager"))...)
+	allErrs = append(allErrs, validateKubeAPIServerLoadBalancing(kubernetes.KubeAPIServerLoadBalancing, workers, fldPath.Child("kubeAPIServerLoadBalancing"))...)
 
 	if workerless {
 		allErrs = append(allErrs, validateKubernetesForWorkerlessShoot(kubernetes, fldPath)...)
@@ -4132,6 +4141,18 @@ func validateCredentialAutoRotationPeriod(rotationPeriod *metav1.Duration, fldPa
 
 	if rotationPeriod != nil && rotationPeriod.Duration != 0 && (rotationPeriod.Duration < 30*time.Minute || rotationPeriod.Duration > 90*24*time.Hour) {
 		allErrs = append(allErrs, field.Invalid(fldPath.Child("rotationPeriod"), rotationPeriod.Duration.String(), "value must be either 0 to disable rotation or between 30m and 90d"))
+	}
+
+	return allErrs
+}
+
+func validateKubeAPIServerLoadBalancing(kubeAPIServerLoadBalancing *core.KubeAPIServerLoadBalancing, workers []core.Worker, fldPath *field.Path) field.ErrorList {
+	allErrs := field.ErrorList{}
+
+	if helper.IsShootSelfHosted(workers) {
+		if kubeAPIServerLoadBalancing != nil && kubeAPIServerLoadBalancing.Mode != nil && *kubeAPIServerLoadBalancing.Mode == core.KubeAPIServerLoadBalancingL7 {
+			allErrs = append(allErrs, field.Invalid(fldPath.Child("mode"), kubeAPIServerLoadBalancing.Mode, "self-hosted shoots support L4 load-balancing only"))
+		}
 	}
 
 	return allErrs
